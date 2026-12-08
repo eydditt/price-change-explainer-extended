@@ -1,0 +1,111 @@
+CAPSTONE 1 — SCENARIO 2
+PRICE CHANGE EXPLAINER EXTENDED
+DOCUMENTED SOURCE PACKAGE
+STATUS DATE: 8 DECEMBER 2026
+
+IMPORTANT
+- This is Scenario 2, separate from Scenario 1.
+- Do not merge it into the Scenario 1 price-change-explainer folder/repository.
+- Use Windows CMD from this project folder.
+- Node.js 22.16.0 or later is required. The latest recorded developer run used Node v26.13.0 and npm 11.20.0.
+- The source package excludes .env, local databases, node_modules and build output.
+
+A. INSTALL / RESTORE DEPENDENCIES
+
+From CMD in this folder:
+
+  npm ci
+
+B. RUN THE COMPLETE AUTOMATED TEST SUITE
+
+  npm test
+
+Recorded result on 8 Dec 2026:
+- 18/18 unit and SQLite integration tests passed.
+- Nuxt production build passed.
+- Three-product sample import and baseline verification passed.
+- Temporary production server health check passed.
+- Supplier -> item manager -> procurement -> SAP CSV HTTP E2E passed.
+
+The automated suite uses a temporary database and the built-in three-product sample. It does not import the full lecturer dataset and does not call a live AI provider.
+
+C. RUN QUALITY CHECKS
+
+  npm run lint
+  npm run typecheck
+  npm run security:preflight
+  npm audit
+
+Recorded results on 8 Dec 2026:
+- lint passed
+- typecheck passed
+- security preflight passed with 0 errors and 0 warnings
+- npm audit found 0 vulnerabilities
+
+D. VERIFY THE FULL LECTURER SOURCE
+
+Keep the original Capstone1_student folder beside this project folder. Then run:
+
+  RUN_FULL_SOURCE_VALIDATION.cmd
+
+Recorded result:
+- 12 products
+- 61 materials
+- 19 suppliers
+- 30 FX rates
+- 130 supplier/material mappings
+- 214 current BOM lines
+- 214 FY2025 BOM lines from 12 workbooks
+- 0 import warnings
+- 0 foreign-key errors
+- 0 duplicate BOM keys
+- all 12 SAP baselines reproduced
+
+IMPORTANT: This command creates a separate validation database. It does not populate or replace the database used by the normal running application. If the final live demo must show all 12 products, back up and import the full source into the exact runtime database configured for that demo.
+
+E. START A LOCAL SAMPLE DEMO
+
+  set APP_DB_PATH=.\data\demo.sqlite
+  npm run import:sample
+  set DEMO_MODE=true
+  set NODE_ENV=development
+  npm run seed:demo
+  npm run dev
+
+Open http://127.0.0.1:3000
+
+Demo accounts are listed in README.md. They are fictional local-only accounts. Never use them in production.
+
+F. MANUAL SCENARIO 2 ACCEPTANCE RESULT
+
+The developer tested product 200004 / AIR FRYER 4L and material 100019 / MESH FILTER:
+- 8 Dec: SAP baseline MYR 56.139000, no effective update.
+- 9 Dec: approved MYR 1.47 submission applied; adjusted cost MYR 56.162333.
+- 10 Dec: approved MYR 1.50 acceptance-test submission applied; adjusted cost MYR 56.172333.
+- SAP CSV downloaded and the exported row/date were checked in Excel.
+
+The MYR 1.50 submission is explicitly simulated acceptance-test data, not a real commercial price change.
+
+G. 20-USER LOAD TEST
+
+Recorded result is in logs\scenario2-loadtest-20261208.json:
+- 20 unique accounts
+- Procurement page p95: 314.5 ms
+- Product-cost API p95: 318.1 ms
+- Both below the 1,000 ms target
+
+The login limiter allows 20 attempts per IP per 15 minutes. Run the load test with a fresh test database or after the rate-limit window has cleared.
+
+H. STILL REQUIRED BEFORE FINAL PUBLIC SUBMISSION
+
+- Confirm full lecturer data is imported into the actual demo/runtime database if all 12 products must be shown.
+- Cross-check one product against the SAP costing screen.
+- Complete Docker and real backup/restore drill.
+- Build and test the Windows installer on a clean machine.
+- Complete accessibility checks.
+- Initialize Git, review public contents, push to GitHub and confirm GitHub Actions.
+- Record and publish the demo video.
+- Complete AI cost/model evaluation only if AI is being claimed.
+- Perform the Scenario 2 stopwatch time study; do not reuse Scenario 1 timings.
+
+See submission\FINAL_SUBMISSION_CHECKLIST.md for the full list.

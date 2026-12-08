@@ -1,0 +1,37 @@
+name: Build Windows installer
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install project dependencies
+        run: npm ci
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --yes --no-progress
+      - name: Build and compile installer
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\installer\windows\build-windows.ps1
+      - name: Create SHA-256 checksum
+        shell: powershell
+        run: |
+          $file = Get-ChildItem .\installer\output\PriceChangeExplainerExtended-Setup-*.exe | Select-Object -First 1
+          if (-not $file) { throw 'Installer output not found.' }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($file.Name)" | Set-Content "$($file.FullName).sha256" -Encoding ascii
+      - name: Publish installer to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installer/output/PriceChangeExplainerExtended-Setup-*.exe
+            installer/output/PriceChangeExplainerExtended-Setup-*.exe.sha256
+          generate_release_notes: true

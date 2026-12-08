@@ -1,0 +1,70 @@
+========================================
+SCENARIO 2 — QUALITY GATE
+EVIDENCE DATE: 8 DECEMBER 2026
+========================================
+
+RECORDED WINDOWS CMD RESULTS
+
+[PASS] npm run lint
+[PASS] npm run typecheck
+[PASS] npm audit — found 0 vulnerabilities
+[PASS] npm run security:preflight — 0 errors, 0 warnings
+[PASS] npm test — all five stages passed
+       - 18/18 unit and SQLite integration tests
+       - Nuxt production build
+       - three-product sample import, zero warnings
+       - sample SAP baseline reproduction
+       - temporary production server health
+       - supplier -> manager -> procurement -> SAP export HTTP E2E
+
+[PASS] RUN_FULL_SOURCE_VALIDATION.cmd
+       - 12 products
+       - 61 materials
+       - 19 suppliers
+       - 30 FX rates
+       - 130 supplier/material mappings
+       - 214 current BOM lines
+       - 214 FY2025 BOM lines across 12 workbooks
+       - zero warnings, foreign-key errors, duplicate keys
+       - all 12 SAP baselines reproduced
+       NOTE: separate validation database; does not populate normal app DB.
+
+[PASS] Standalone HTTP E2E
+       E2E_BASE_URL=http://127.0.0.1:4331
+       1 test passed, 0 failed.
+
+[PASS] Manual business acceptance
+       Product 200004 / AIR FRYER 4L
+       Material 100019 / MESH FILTER
+       8 Dec baseline: MYR 56.139000
+       9 Dec approved MYR 1.47: MYR 56.162333
+       10 Dec approved MYR 1.50: MYR 56.172333
+       CSV export downloaded; row and effective date confirmed in Excel.
+       MYR 1.50 record is simulated acceptance-test data, not a real commercial change.
+
+[PASS] 20-user local load test
+       20 unique accounts
+       Procurement page: p50 313.8 ms, p95 314.5 ms, max 314.5 ms
+       Product-cost API: p50 316.8 ms, p95 318.1 ms, max 318.2 ms
+       Both p95 values below 1,000 ms.
+       Evidence: logs\scenario2-loadtest-20261208.json
+       Earlier attempt hit HTTP 429; final recorded run passed.
+
+NOT YET VERIFIED
+
+[ ] Full lecturer dataset imported into actual runtime database
+[ ] Direct SAP costing-screen cross-check
+[ ] Docker build/run and persistence test
+[ ] Real deployment backup/restore drill
+[ ] Windows installer clean-machine test
+[ ] Accessibility review
+[ ] GitHub Actions and public publication
+[ ] Three-minute demo video
+[ ] Live AI evaluation and actual provider cost
+[ ] Scenario 2 stopwatch time study
+[ ] Organisational privacy/retention approval
+
+IMPORTANT
+The automated npm test uses a temporary database and only the three-product sample.
+Full-source validation uses a separate validation database.
+No direct SAP write-back, external email, SSO or cloud deployment is claimed.

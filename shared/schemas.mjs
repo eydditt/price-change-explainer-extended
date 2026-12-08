@@ -1,0 +1,6 @@
+import { z } from 'zod';
+const validIsoDate=value=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(`${value}T00:00:00.000Z`);return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;};
+export const loginSchema=z.object({email:z.string().trim().email().max(254),password:z.string().min(1).max(256)}).strict();
+export const supplierSubmissionSchema=z.object({materialId:z.string().trim().min(1).max(20),price:z.string().trim().max(24).regex(/^(?:0|[1-9]\d*)(?:\.\d{1,8})?$/).refine(v=>Number.isFinite(Number(v))&&Number(v)>0),currency:z.enum(['MYR','USD','EUR','CNY']),pricePer:z.union([z.literal(1),z.literal(100),z.literal(1000)]),effectiveDate:z.string().refine(validIsoDate,'Use a real YYYY-MM-DD date.'),reason:z.string().trim().min(10).max(1000)}).strict();
+export const decisionSchema=z.object({decision:z.enum(['approved','rejected']),reason:z.string().trim().max(1000).optional().default('')}).strict();
+export const createUserSchema=z.object({fullName:z.string().trim().min(2).max(120),email:z.string().trim().email().max(254),role:z.enum(['supplier','item_manager','procurement','administrator']),supplierId:z.string().trim().min(1).max(20).nullable().optional(),temporaryPassword:z.string().min(12).max(128)}).strict();

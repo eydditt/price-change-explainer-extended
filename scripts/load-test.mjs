@@ -1,0 +1,8 @@
+const base=process.env.LOADTEST_BASE_URL||'http://127.0.0.1:3000',prefix=process.env.LOADTEST_USER_PREFIX||'loadtest-',password=process.env.LOADTEST_PASSWORD,product=process.argv[2];
+if(!password||!product)throw new Error('Set LOADTEST_PASSWORD and pass a product ID. Run the demo seed first to create 20 unique load-test accounts.');
+async function login(index){const email=`${prefix}${String(index+1).padStart(2,'0')}@example.test`;const r=await fetch(`${base}/api/auth/login`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});if(!r.ok)throw new Error(`Login failed for ${email}: ${r.status}`);return r.headers.get('set-cookie').split(';')[0];}
+const cookies=await Promise.all(Array.from({length:20},(_,i)=>login(i)));
+async function measure(path,cookie){const start=performance.now(),r=await fetch(`${base}${path}`,{headers:{cookie}});await r.arrayBuffer();if(!r.ok)throw new Error(`${path} returned ${r.status}`);return performance.now()-start;}
+const [pageTimes,apiTimes]=await Promise.all([Promise.all(cookies.map(c=>measure('/procurement',c))),Promise.all(cookies.map(c=>measure(`/api/procurement/products/${product}`,c)))]);
+function stats(values){const sorted=[...values].sort((a,b)=>a-b),pct=p=>sorted[Math.min(sorted.length-1,Math.ceil(p*sorted.length)-1)];return {p50Ms:+pct(.5).toFixed(1),p95Ms:+pct(.95).toFixed(1),maxMs:+Math.max(...values).toFixed(1),p95Under1000Ms:pct(.95)<1000};}
+console.log(JSON.stringify({concurrentUsers:20,uniqueAccounts:true,page:stats(pageTimes),productCostApi:stats(apiTimes),targetMet:stats(pageTimes).p95Under1000Ms&&stats(apiTimes).p95Under1000Ms},null,2));

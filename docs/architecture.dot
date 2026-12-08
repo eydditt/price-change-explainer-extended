@@ -1,0 +1,27 @@
+digraph PCE {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.65", fontname="Arial", label="Price Change Explainer Extended — Scenario 2", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, margin="0.16,0.10", color="#cbd5e1", fillcolor="#f8fafc", fontcolor="#172b4d"];
+  edge [fontname="Arial", fontsize=9, color="#64748b", arrowsize=0.75];
+  sap [label="Legacy SAP system\n(no direct connection)", fillcolor="#fff7ed", color="#fed7aa"];
+  exports [label="Read-only exports\nBOM · costed BOM · vendors\nmaterials · FX · price conditions", fillcolor="#fffbeb", color="#fde68a"];
+  excel [label="Company workbooks\nFY2025 Old Product BOM\nSupplier price lists", fillcolor="#fffbeb", color="#fde68a"];
+  importer [label="Repeatable import job\nCSV / TXT / XLSX\nsource references + warnings", fillcolor="#eff6ff", color="#bfdbfe"];
+  db [label="Application SQLite database\nusers · roles · submissions\nBOM · FX · audit · history\nbackup / restore", fillcolor="#ecfdf5", color="#a7f3d0"];
+  nuxt [label="Nuxt 4 application\nserver API · validation\nRBAC · costing · AI controls", fillcolor="#eff6ff", color="#bfdbfe"];
+  supplier [label="Supplier portal\nsubmit price + reason\nview own history", fillcolor="#f5f3ff", color="#ddd6fe"];
+  manager [label="Item manager\napprove / reject\nreview flags", fillcolor="#f5f3ff", color="#ddd6fe"];
+  procurement [label="Procurement workspace\nFY2025 vs SAP vs approved\ncomponent impact + reasons", fillcolor="#f5f3ff", color="#ddd6fe"];
+  ai [label="Optional AI provider\nserver-side only\nvalidated IDs + fallback", fillcolor="#fdf2f8", color="#fbcfe8"];
+  csv [label="Approved-price CSV\nmanual review + SAP entry", fillcolor="#fff7ed", color="#fed7aa"];
+  sap -> exports [label="exports only"];
+  excel -> importer [label="read only"];
+  exports -> importer [label="read only"];
+  importer -> db [label="upsert / replace imported tables"];
+  db -> nuxt [dir=both, label="read / write application data"];
+  supplier -> nuxt [dir=both, label="HTTPS / local UI"];
+  manager -> nuxt [dir=both, label="HTTPS / local UI"];
+  procurement -> nuxt [dir=both, label="HTTPS / local UI"];
+  nuxt -> ai [label="optional, minimal context"];
+  nuxt -> csv [label="approved records"];
+  csv -> sap [label="human enters into SAP"];
+}

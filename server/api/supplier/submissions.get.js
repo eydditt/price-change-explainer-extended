@@ -1,0 +1,3 @@
+import { requireUser } from '../../utils/http.js';
+import { getDb } from '../../utils/db.js';
+export default defineEventHandler((event)=>{const u=requireUser(event,['supplier']);return {submissions:getDb().prepare(`SELECT s.id,s.material_id AS materialId,m.description,s.price,s.currency,s.price_per AS pricePer,s.previous_price AS previousPrice,s.previous_currency AS previousCurrency,s.previous_price_per AS previousPricePer,s.change_percent AS changePercent,s.effective_date AS effectiveDate,s.reason,s.status,s.flagged,s.submitted_at AS submittedAt,s.decision_reason AS decisionReason,s.decided_at AS decidedAt FROM submissions s JOIN materials m ON m.id=s.material_id WHERE s.supplier_id=? ORDER BY s.submitted_at DESC`).all(u.supplier_id)};});

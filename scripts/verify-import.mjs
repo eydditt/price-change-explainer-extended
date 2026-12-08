@@ -1,0 +1,11 @@
+import { DatabaseSync } from 'node:sqlite';
+import path from 'node:path';
+const file=path.resolve(process.env.APP_DB_PATH||'./data/app.sqlite');const db=new DatabaseSync(file);
+const counts={suppliers:db.prepare('SELECT COUNT(*) n FROM suppliers').get().n,materials:db.prepare('SELECT COUNT(*) n FROM materials').get().n,products:db.prepare('SELECT COUNT(*) n FROM products').get().n,supplierMaterialPairs:db.prepare('SELECT COUNT(*) n FROM supplier_materials').get().n,bomLines:db.prepare('SELECT COUNT(*) n FROM bom_lines').get().n,oldBomLines:db.prepare('SELECT COUNT(*) n FROM old_bom_lines').get().n};
+const fk=db.prepare('PRAGMA foreign_key_check').all();const warnings=db.prepare('SELECT severity,code,message,source_ref AS sourceRef FROM data_import_warnings ORDER BY severity DESC,id LIMIT 100').all();
+const incomplete=db.prepare(`SELECT p.id,p.description,COUNT(b.item_no) AS currentLines FROM products p LEFT JOIN bom_lines b ON b.product_id=p.id GROUP BY p.id HAVING currentLines=0`).all();
+db.close();
+const {productCosting}=await import('../server/utils/data.js');const baselineChecks=[];
+const checkDb=new DatabaseSync(file);for(const p of checkDb.prepare('SELECT id FROM products ORDER BY id').all()){try{const c=productCosting(p.id);baselineChecks.push({productId:p.id,currentCost:c.currentCost,withoutApprovedPrices:c.adjustedCost,reproducesSap:c.currentCost===c.adjustedCost});}catch(e){baselineChecks.push({productId:p.id,error:String(e.message)});}}checkDb.close();
+console.log(JSON.stringify({counts,foreignKeyErrors:fk.length,productsWithoutCurrentBom:incomplete,baselineChecks,warnings},null,2));
+if(!counts.products||!counts.bomLines||fk.length||incomplete.length||baselineChecks.some(x=>!x.reproducesSap)||warnings.some(x=>x.severity==='error'))process.exitCode=1;

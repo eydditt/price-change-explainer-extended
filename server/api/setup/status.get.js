@@ -1,0 +1,4 @@
+import { getDb } from '../../utils/db.js';
+import { assertLocalSetup } from '../../utils/http.js';
+import { getSetting } from '../../utils/settings.js';
+export default defineEventHandler((event)=>{assertLocalSetup(event);const db=getDb(),configured=!!db.prepare("SELECT 1 FROM users WHERE role='administrator' AND active=1 LIMIT 1").get(),productCount=db.prepare('SELECT COUNT(*) AS n FROM products').get().n,latestImport=db.prepare('SELECT id,status,started_at,finished_at,summary_json FROM import_runs ORDER BY started_at DESC LIMIT 1').get();return {configured,needsSetup:!configured,productCount,latestImport,ai:{keyConfigured:!!getSetting('AI_API_KEY'),model:getSetting('AI_MODEL'),baseUrl:getSetting('AI_BASE_URL','https://api.openai.com/v1/chat/completions'),inputUsdPer1M:getSetting('AI_INPUT_USD_PER_1M'),outputUsdPer1M:getSetting('AI_OUTPUT_USD_PER_1M')}};});

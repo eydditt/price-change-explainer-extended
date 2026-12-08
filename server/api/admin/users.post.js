@@ -1,0 +1,12 @@
+import { createError } from 'h3';
+import { randomUUID } from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import { requireUser,readJsonBody,rateLimit } from '../../utils/http.js';
+import { getDb } from '../../utils/db.js';
+import { audit } from '../../utils/audit.js';
+import { createUserSchema } from '../../../shared/schemas.mjs';
+import { runInTransaction } from '../../utils/transaction.js';
+export default defineEventHandler(async(event)=>{const actor=requireUser(event,['administrator']);rateLimit(event,'admin-create',30,60*60*1000);const b=await readJsonBody(event,8192),parsed=createUserSchema.safeParse(b);if(!parsed.success)throw createError({statusCode:422,statusMessage:'Enter a valid name, email, role and password.'});const email=parsed.data.email.toLowerCase(),name=parsed.data.fullName,role=parsed.data.role,supplierId=parsed.data.supplierId||null,password=parsed.data.temporaryPassword;
+  if(role==='supplier'&&!getDb().prepare('SELECT 1 FROM suppliers WHERE id=? AND active=1').get(supplierId))throw createError({statusCode:422,statusMessage:'Choose a valid active supplier.'});
+  const db=getDb(),id=randomUUID(),now=new Date().toISOString(),hash=await bcrypt.hash(password,12);try{runInTransaction(db,()=>{db.prepare('INSERT INTO users(id,email,full_name,role,supplier_id,password_hash,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(id,email,name,role,role==='supplier'?supplierId:null,hash,now,now);audit({action:'user_created',entityType:'user',entityId:id,newValue:{email,role,supplierId:role==='supplier'?supplierId:null},requestId:event.context.requestId},actor);});}catch(e){if(String(e.message).includes('UNIQUE'))throw createError({statusCode:409,statusMessage:'An account with this email already exists.'});throw e;}return {ok:true,id,email,role};
+});

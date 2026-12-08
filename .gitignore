@@ -1,0 +1,35 @@
+node_modules/
+.nuxt/
+.output/
+dist/
+build/
+.env
+.env.*
+!.env.example
+data/
+backups/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+settings.json
+*.exe
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+/exports/
+/company_files/
+/Capstone1_data_snapshot/
+/installer/output/
+/installer/windows/payload/
+
+# Old local dependency backup and obsolete overlay instructions — do not publish
+/security-backup/
+/APPLY_*.txt
+/APPLY_SCENARIO2_SOURCE_REVIEW.md
+
+# Local runtime and test logs
+/logs/
