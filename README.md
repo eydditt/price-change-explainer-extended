@@ -1,14 +1,40 @@
 # Price Change Explainer Extended — Capstone 1, Scenario 2
 
-**Company scenario:** Randicor Epic Sdn Bhd
-**Application:** Supplier Price Submission and Procurement Cost Intelligence
+**Company scenario:** Randicor Epic Sdn Bhd  
+**Application:** Supplier Price Submission and Procurement Cost Intelligence  
 **Status date:** 8 December 2026
 
-Scenario 2 introduces a controlled supplier price-submission workflow. Suppliers submit revised prices, an item manager approves or rejects them, and procurement evaluates the effect on finished-product material costs.
+## 1. The problem we are trying to solve
 
-This is a separate implementation from **Capstone 1, Scenario 1**. Keep the two project folders and repositories separate.
+Manufacturers depend on suppliers for the materials and components used in finished products. When a supplier changes the price of a material, the effect can extend beyond that individual purchase: it can change the material cost of every finished product that uses the component.
 
-## 1. What the application does
+The difficult part is not simply calculating a new price. Procurement needs to establish a reliable chain of information:
+
+- **Who** is submitting the revised price, and are they authorised to quote for that material?
+- **What** material, currency, price-per quantity and unit of measure does the quote refer to?
+- **When** does the new price become effective, and which price should apply to a particular costing date?
+- **Has the change been reviewed?** Is it pending, approved or rejected, and is the decision traceable?
+- **What is the cost impact?** How does the approved supplier-price change affect the component cost and the total cost of a finished product?
+- **How is the approved change handed back to the existing SAP process** without bypassing the organisation's controls?
+
+In this capstone scenario, the information needed to answer those questions comes from different sources: legacy SAP exports (including BOM, costed-BOM, supplier, material, price-condition and exchange-rate data), FY2025 Old Product BOM workbooks, and new supplier price submissions. When these records are reviewed separately, it can be difficult to connect a supplier's proposed price to the correct material, approval status, effective date and finished-product cost.
+
+Without a controlled process, teams can face avoidable risks such as applying a price before it is approved, using a price on the wrong effective date, comparing inconsistent price units or currencies, missing the reason behind a change, or overlooking its impact on a finished product. These are the business risks the capstone workflow is designed to address; they are not claims of measured incidents at Randicor Epic Sdn Bhd.
+
+**Problem statement:** Create a traceable supplier price-submission and approval process that validates the submitted information, shows the cost impact of approved changes at component and finished-product level, and provides procurement with a controlled handoff for updating SAP.
+
+### What a useful solution must provide
+
+1. A supplier can submit a revised price only for materials assigned to that supplier.
+2. Each submission records the price, currency, price-per quantity, unit of measure, effective date and reason.
+3. An item manager can review the evidence and approve or reject the submission, with the decision recorded.
+4. Procurement can distinguish historical cost, the current SAP cost baseline and the scenario using approved supplier prices.
+5. Costing respects effective dates and identifies missing source information rather than silently inventing a value.
+6. Approved prices can be exported for a human SAP operator to review and enter through the existing SAP process.
+
+This repository implements **Capstone 1, Scenario 2**. It is a separate implementation from **Scenario 1**; keep the two project folders and repositories separate.
+
+## 2. What the application does
 
 | Role | Workspace and responsibility |
 |---|---|
@@ -19,7 +45,7 @@ This is a separate implementation from **Capstone 1, Scenario 1**. Keep the two 
 
 The system is a Nuxt 4 application with server-side API routes and an application-owned SQLite database. It does not connect directly to or write to the legacy SAP database.
 
-## 2. Main workflow
+## 3. Main workflow
 
 1. An operator creates the first administrator account and imports either the built-in sample or SAP exports plus company workbooks.
 2. The administrator creates named accounts and assigns each supplier account to the correct supplier ID.
@@ -31,7 +57,7 @@ The system is a Nuxt 4 application with server-side API routes and an applicatio
 
 **SAP handoff boundary:** the export is a human-reviewed handoff. This application does not write to SAP.
 
-## 3. Costing method
+## 4. Costing method
 
 The implementation follows these rules:
 
@@ -45,7 +71,7 @@ The implementation follows these rules:
 
 The method is an explanatory re-costing model based on the supplied exports and workbook assumptions. A direct operator cross-check against the relevant SAP costing screen (recommended product `200004`) is still a final operational verification item. The application does not connect to SAP.
 
-## 4. Setup and local run (Windows CMD)
+## 5. Setup and local run (Windows CMD)
 
 **Toolchain:** Node.js 22.16.0 or later; npm. The latest developer-machine results were produced with Node.js `v26.13.0` and npm `11.20.0`.
 
@@ -78,7 +104,7 @@ The seed script also creates 20 local-only load-test accounts. It refuses to run
 
 For a fresh installation, use the first-run setup page to create an administrator. There is no default production password. AI is optional; leave the key/model blank for deterministic offline explanations.
 
-## 5. Full lecturer-data validation
+## 6. Full lecturer-data validation
 
 The full lecturer source validation was completed on the developer's Windows machine on 8 December 2026. It ran through `RUN_FULL_SOURCE_VALIDATION.cmd` and created a **separate validation database**. It read the original sibling `Capstone1_student` source files without modifying them and did not overwrite the normal application database.
 
@@ -99,11 +125,11 @@ The validation reported zero import warnings, zero foreign-key errors, zero dupl
 
 **Important distinction:** this proves the full source dataset imports and reconciles in the isolated validation database. It does not, by itself, prove that the normal database used by the running demonstration application has been populated with all 12 products. Import the full source into the exact runtime database selected for the final demonstration if the final demonstration must show all 12 products. Back up that database first.
 
-## 6. Verification results captured on 8 December 2026
+## 7. Verification results
 
-The following results are based on Windows CMD output supplied by the developer and the included load-test JSON. They were not re-executed on the developer's computer during preparation of this documentation.
+The following local results were recorded on 8 December 2026. The Windows-machine checks were supplied by the developer and were not re-executed on the developer's computer while preparing this documentation.
 
-| Check | Result |
+| Check | Recorded result |
 |---|---|
 | `npm run lint` | Passed |
 | `npm run typecheck` | Passed |
@@ -118,6 +144,14 @@ The following results are based on Windows CMD output supplied by the developer 
 | Full 12-product source validation | Passed in a separate validation database |
 | 20-user load test | Passed; p95 314.5 ms for procurement page and 318.1 ms for product-cost API |
 | Manual supplier → manager → procurement → export workflow | Passed for product `200004`, material `100019` |
+
+### GitHub Actions verification
+
+The public GitHub repository is available at [eydditt/price-change-explainer-extended](https://github.com/eydditt/price-change-explainer-extended).
+
+The GitHub Actions CI run for commit `def17aa9865d3b8e425b522402c6eb295d5cc259` completed successfully on `ubuntu-latest`. The workflow passed dependency installation, security preflight, production dependency audit, lint, typecheck and the full automated test suite (including production build, sample import and HTTP E2E).
+
+[View the successful GitHub Actions run](https://github.com/eydditt/price-change-explainer-extended/actions/runs/48081862747).
 
 The automated `npm test` run used the three-product sample and a temporary test database. It does not replace the separate full-source validation or operational deployment checks.
 
@@ -146,7 +180,7 @@ The 10 December acceptance-test submission is `6543d01b-9920-4fd9-b74a-87ba9e583
 
 The downloaded SAP CSV contained the matching submission ID, supplier ID, material ID, price, currency, price-per, UoM, effective date, reason and approval timestamp. The Excel date column initially displayed `########` because it was too narrow; after widening the column, the developer confirmed `2026-12-10`.
 
-## 7. Security and data boundaries
+## 8. Security and data boundaries
 
 - Passwords are bcrypt-hashed; session cookies are HTTP-only and same-site.
 - Login attempts are rate-limited; five consecutive failed password attempts lock the account for 15 minutes.
@@ -159,13 +193,12 @@ The downloaded SAP CSV contained the matching submission ID, supplier ID, materi
 
 The current root lockfile has the updated dependency tree. Do not include the old `security-backup/` lockfile in a public repository; it is excluded from this cleaned package.
 
-## 8. Explicit limitations
+## 9. Explicit limitations and remaining verification
 
 The following are not claimed as complete:
 
 - Docker build/run, persistent-volume restart and real deployment restore drill.
 - Windows installer compilation, clean-machine install/uninstall and antivirus/SmartScreen review.
-- GitHub repository initialization, remote configuration, public push and GitHub Actions run.
 - Demonstration video recording/upload.
 - Keyboard-only, contrast and screen-reader accessibility review.
 - Direct SAP costing-screen cross-check.
@@ -174,9 +207,11 @@ The following are not claimed as complete:
 - Scenario 2 stopwatch study and measured time saved.
 - Formal organisational approval of retention and privacy policy.
 
+The source repository has been pushed publicly and its GitHub Actions CI run passed. This does **not** mean that a production deployment, Windows installer release or every remaining submission-evidence item has been completed.
+
 Email delivery is simulated through the application outbox/status history; external email is not sent. SSO is not implemented. Remote access requires an HTTPS reverse proxy. SAP write-back is a manual CSV handoff.
 
-## 9. Documentation
+## 10. Documentation
 
 - [`docs/user_guide.md`](docs/user_guide.md) — role-based user instructions.
 - [`docs/administrator_guide.md`](docs/administrator_guide.md) — setup, accounts, import, AI and administration.
@@ -193,9 +228,11 @@ Email delivery is simulated through the application outbox/status history; exter
 - [`submission/data_protection.md`](submission/data_protection.md) — proposed data protection and retention considerations.
 - [`docs/demo_script.md`](docs/demo_script.md) — suggested three-minute video.
 
-## 10. Release status
+## 11. Release status
 
-The implementation and the listed local functional/quality checks have substantial evidence, but the project is **not yet ready to describe as a fully deployed production system or as a fully published submission**. Complete the remaining verification and publication items in `submission/FINAL_SUBMISSION_CHECKLIST.md` before public release.
+The source code is publicly available on GitHub, and the CI workflow for the published commit has passed. The recorded local functional, data-validation and quality checks provide evidence for the implemented Scenario 2 workflow.
+
+The project should **not** yet be described as a fully deployed production system, a direct SAP integration or a production-certified application. Complete the remaining operational and submission-evidence items listed above and in `submission/FINAL_SUBMISSION_CHECKLIST.md` before making those claims.
 
 ## Licence
 
