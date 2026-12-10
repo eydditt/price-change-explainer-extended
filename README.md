@@ -4,6 +4,12 @@
 **Application:** Supplier Price Submission and Procurement Cost Intelligence  
 **Status date:** 8 December 2026
 
+## Demo video
+
+Scenario 2 demonstration of the running application using the public sample dataset, with English explanatory subtitles. The walkthrough shows supplier price submission, item-manager approval, procurement cost analysis, source evidence, CSV export and audit records. The explanation uses the deterministic offline fallback, not a live AI request.
+
+https://github.com/user-attachments/assets/2386be51-b215-4fdd-bb00-1277f691b576
+
 ## 1. The problem we are trying to solve
 
 Manufacturers depend on suppliers for the materials and components used in finished products. When a supplier changes the price of a material, the effect can extend beyond that individual purchase: it can change the material cost of every finished product that uses the component.
@@ -199,7 +205,6 @@ The following are not claimed as complete:
 
 - Docker build/run, persistent-volume restart and real deployment restore drill.
 - Windows installer compilation, clean-machine install/uninstall and antivirus/SmartScreen review.
-- Demonstration video recording/upload.
 - Keyboard-only, contrast and screen-reader accessibility review.
 - Direct SAP costing-screen cross-check.
 - Confirmation that the normal runtime database has the full 12-product dataset.
